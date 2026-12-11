@@ -2,10 +2,13 @@
 
 A fast, modern Django app for discovering movies and TV shows, reviewing what you watch, and curating personal lists. Reelgood emphasizes performance and mobile-first UX with lazy data-fetching from TMDB, year-aware canonical URLs, and lightweight, responsive UI.
 
-### Home
-![Home Page](src/app/static/images/site-design-imgs/Home.png)
+Reelgood is made to help you find something to watch next without looking for hours, and to discover similar movies and shows based on ones you already like.
 
-![Home Page 2](src/app/static/images/site-design-imgs/home2.png)
+![Reelgood home page](src/app/static/images/reelgood..png)
+
+Explore the interactive similarity map to see connected titles at a glance. Search for a movie or let Reelgood pick one for you, then explore and open its recommendations.
+
+![Interactive similarity map](src/app/static/images/sim-map.png)
 
 ## Features
 
