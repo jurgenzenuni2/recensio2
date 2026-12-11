@@ -70,6 +70,78 @@
     </div>
 </nav>
 
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <a class="mobile-nav-item{% if request.path == '/browse/' %} active{% endif %}"
+        href="{% url 'browse' %}"{% if request.path == '/browse/' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM14 5h6v4h-6zM14 12h6v7h-6zM4 15h7v4H4z"/></svg>
+        <span>Browse</span>
+    </a>
+    <a class="mobile-nav-item{% if request.path == '/lists/' %} active{% endif %}"
+        href="{% url 'lists' %}"{% if request.path == '/lists/' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Lists</span>
+    </a>
+    <a class="mobile-nav-item{% if request.path == '/members/' %} active{% endif %}"
+        href="{% url 'members' %}"{% if request.path == '/members/' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg>
+        <span>Members</span>
+    </a>
+    <button class="mobile-nav-item" id="mobileSearchToggle" type="button"
+        aria-expanded="false" aria-controls="mobileNavSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <span>Search</span>
+    </button>
+    <div class="dropup mobile-account-menu">
+        <button class="mobile-nav-item" id="mobileAccountToggle" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+            <span>Account</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="mobileAccountToggle">
+            {% if request.session.username %}
+            <li><a class="dropdown-item" href="{% url 'profile' request.session.username %}">My profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'logout' %}">Log out</a></li>
+            {% else %}
+            <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#loginModal">Log in</button></li>
+            <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#registerModal">Create account</button></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+<form class="mobile-nav-search-panel" id="mobileNavSearch" method="get" action="{% url 'browse' %}" role="search" hidden>
+    <input type="search" name="search" placeholder="Search movies and shows..." aria-label="Search movies and shows" autocomplete="off">
+    <button type="submit" aria-label="Submit search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    </button>
+</form>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchToggle = document.getElementById('mobileSearchToggle');
+        const searchPanel = document.getElementById('mobileNavSearch');
+        const searchInput = searchPanel?.querySelector('input[type="search"]');
+
+        if (!searchToggle || !searchPanel || !searchInput) return;
+
+        function setSearchOpen(open) {
+            searchPanel.hidden = !open;
+            searchToggle.setAttribute('aria-expanded', String(open));
+            if (open) searchInput.focus();
+        }
+
+        searchToggle.addEventListener('click', function () {
+            setSearchOpen(searchPanel.hidden);
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') setSearchOpen(false);
+        });
+        document.addEventListener('click', function (event) {
+            if (!searchPanel.hidden && !searchPanel.contains(event.target) && !searchToggle.contains(event.target)) {
+                setSearchOpen(false);
+            }
+        });
+    });
+</script>
+
 <!-- Login Modal -->
 <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

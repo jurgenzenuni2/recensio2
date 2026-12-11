@@ -8,6 +8,16 @@
   ]);
   const mapAnimationFrames = new WeakMap();
 
+  function centerMapViewports() {
+    if (!window.matchMedia("(max-width: 640px)").matches) return;
+    document.querySelectorAll(".similarity-map-viewport").forEach((viewport) => {
+      const map = viewport.querySelector(".similarity-map");
+      if (map) viewport.scrollLeft = Math.max(0, (map.scrollWidth - viewport.clientWidth) / 2);
+    });
+  }
+
+  window.addEventListener("resize", centerMapViewports, { passive: true });
+
   function svgElement(name, attributes = {}) {
     const element = document.createElementNS("http://www.w3.org/2000/svg", name);
     for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -332,6 +342,7 @@
 
     project();
     updateRotation();
+    requestAnimationFrame(centerMapViewports);
   }
 
   function renderCards(container, items) {

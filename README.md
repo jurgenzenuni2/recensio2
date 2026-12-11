@@ -21,7 +21,7 @@ Explore the interactive similarity map to see connected titles at a glance. Sear
 - Follow system with live Follow/Unfollow UI; member directory (Popular This Week, Positive, Negative)
 - Click-time redirect to canonical, year-aware slugs via `/go/<type>/<tmdb_id>/`
 - Performance-first: defers TMDB lookups to click-time or small JSON endpoints and lazy-hydrates UI
-- Mobile UX: compact hero on detail pages, single-column grids on phones, optimized navbar/overlay
+- Mobile UX: compact detail heroes, centered similarity maps, a persistent bottom navigation bar, and responsive content grids
 
 ## Browse and Lists UI
 
