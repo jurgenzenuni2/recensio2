@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
+{% load static %}
 
+{% block title %}{{ show.name }} — Reelgood{% endblock %}
 {% block body_class %}detail-page{% endblock %}
 
 {% block content %}
@@ -154,9 +156,10 @@
 </div>
 
 <!-- Similar (mixed movies/shows) -->
-<div class="similar-section">
-    <h2 class="section-title">Similar</h2>
+<div class="similar-section similarity-section">
+    <h2 class="section-title">Find your next watch</h2>
     <div class="section-divider"></div>
+    {% include 'similarity_map.html' with media_type='tv' content_id=show.id content_title=show.name source_genres=show.genres %}
     <div class="content-scroll-container" id="similarShows" data-tv-id="{{ show.id }}">
         <!-- hydrated via JS -->
     </div>
@@ -329,35 +332,9 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'similarity-map.js' %}" defer></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-            // Similar shows hydrate
-            (function initSimilarShows(){
-                const container = document.getElementById('similarShows');
-                if (!container) return;
-                const tvId = container.getAttribute('data-tv-id');
-                fetch(`/api/similar/tv/${tvId}/`).then(r => r.json()).then(data => {
-                    if (!data || !data.success) return;
-                    const items = data.items || [];
-                    items.forEach(it => {
-                        const a = document.createElement('a');
-                        a.href = it.go_url || '#';
-                        a.className = 'content-card-link';
-                        const card = document.createElement('div');
-                        card.className = 'content-card';
-                        card.setAttribute('data-tmdb-id', it.tmdb_id);
-                        card.setAttribute('data-media-type', 'tv');
-                        const poster = document.createElement('img');
-                        poster.className = 'content-poster';
-                        poster.loading = 'lazy';
-                        poster.alt = it.title || '';
-                        poster.src = it.poster_url || '';
-                        card.appendChild(poster);
-                        a.appendChild(card);
-                        container.appendChild(a);
-                    });
-                }).catch(() => {});
-            })();
         // Function to calculate gradient color based on score
         function getScoreColor(score) {
             if (score < 25) {

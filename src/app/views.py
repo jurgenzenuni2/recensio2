@@ -1,4 +1,5 @@
 import os
+import random
 import re
 from django.shortcuts import render, redirect
 from django.db import connection
@@ -171,6 +172,9 @@ def similar_movies(request, movie_id: int):
                     'poster_url': tmdb.get_poster_url(r.get('poster_path')),
                     'go_url': f"/go/movie/{mid}/",
                     'popularity': r.get('popularity') or 0,
+                    'genre_ids': r.get('genre_ids') or [],
+                    'vote_average': r.get('vote_average') or 0,
+                    'release_date': r.get('release_date') or '',
                 })
         except Exception:
             pass
@@ -188,6 +192,9 @@ def similar_movies(request, movie_id: int):
                     'poster_url': tmdb.get_poster_url(r.get('poster_path')),
                     'go_url': f"/go/movie/{mid}/",
                     'popularity': r.get('popularity') or 0,
+                    'genre_ids': r.get('genre_ids') or [],
+                    'vote_average': r.get('vote_average') or 0,
+                    'release_date': r.get('release_date') or '',
                 })
         except Exception:
             pass
@@ -199,6 +206,72 @@ def similar_movies(request, movie_id: int):
         return JsonResponse({ 'success': True, 'items': out })
     except Exception as e:
         return JsonResponse({ 'success': False, 'error': str(e) }, status=500)
+
+def _movie_search_result(movie, tmdb):
+    movie_id = movie.get('id')
+    if not movie_id:
+        return None
+
+    return {
+        'tmdb_id': movie_id,
+        'media_type': 'movie',
+        'title': movie.get('title') or movie.get('original_title') or '',
+        'poster_url': tmdb.get_poster_url(movie.get('poster_path')),
+        'poster_path': movie.get('poster_path') or '',
+        'go_url': f"/go/movie/{movie_id}/",
+        'genre_ids': movie.get('genre_ids') or [],
+        'vote_average': movie.get('vote_average') or 0,
+        'release_date': movie.get('release_date') or '',
+    }
+
+def movie_search_api(request):
+    query = request.GET.get('query', '').strip()
+    if len(query) < 2:
+        return JsonResponse({'success': True, 'items': []})
+    if len(query) > 100:
+        return JsonResponse({'success': False, 'error': 'Search query is too long.'}, status=400)
+
+    tmdb = TMDBService()
+    response = tmdb.search_movies(query)
+    if response is None:
+        return JsonResponse(
+            {'success': False, 'error': 'Movie search is temporarily unavailable.'},
+            status=502,
+        )
+
+    items = []
+    for movie in response.get('results', [])[:8]:
+        result = _movie_search_result(movie, tmdb)
+        if result:
+            items.append(result)
+    return JsonResponse({'success': True, 'items': items})
+
+def random_movie_api(request):
+    tmdb = TMDBService()
+    response = tmdb.get_trending(media_type='movie', time_window='week')
+    if response is None:
+        return JsonResponse(
+            {'success': False, 'error': 'Random movie selection is temporarily unavailable.'},
+            status=502,
+        )
+
+    movies = []
+    for movie in response.get('results', []):
+        result = _movie_search_result(movie, tmdb)
+        if result:
+            movies.append(result)
+    if not movies:
+        return JsonResponse(
+            {'success': False, 'error': 'No movies are available to choose from right now.'},
+            status=502,
+        )
+
+    excluded_id = request.GET.get('exclude', '')
+    alternatives = [movie for movie in movies if str(movie['tmdb_id']) != excluded_id]
+    if alternatives:
+        movies = alternatives
+
+    return JsonResponse({'success': True, 'item': random.choice(movies)})
 
 def similar_tv(request, tv_id: int):
     """Return JSON list of similar/recommended TV shows for the given tv_id."""
@@ -220,6 +293,9 @@ def similar_tv(request, tv_id: int):
                     'poster_url': tmdb.get_poster_url(r.get('poster_path')),
                     'go_url': f"/go/tv/{tid}/",
                     'popularity': r.get('popularity') or 0,
+                    'genre_ids': r.get('genre_ids') or [],
+                    'vote_average': r.get('vote_average') or 0,
+                    'release_date': r.get('first_air_date') or '',
                 })
         except Exception:
             pass
@@ -237,6 +313,9 @@ def similar_tv(request, tv_id: int):
                     'poster_url': tmdb.get_poster_url(r.get('poster_path')),
                     'go_url': f"/go/tv/{tid}/",
                     'popularity': r.get('popularity') or 0,
+                    'genre_ids': r.get('genre_ids') or [],
+                    'vote_average': r.get('vote_average') or 0,
+                    'release_date': r.get('first_air_date') or '',
                 })
         except Exception:
             pass

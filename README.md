@@ -1,6 +1,6 @@
-# Recensio
+# Reelgood
 
-A fast, modern Django app for discovering movies and TV shows, reviewing what you watch, and curating personal lists. Recensio emphasizes performance and mobile-first UX with lazy data-fetching from TMDB, year-aware canonical URLs, and lightweight, responsive UI.
+A fast, modern Django app for discovering movies and TV shows, reviewing what you watch, and curating personal lists. Reelgood emphasizes performance and mobile-first UX with lazy data-fetching from TMDB, year-aware canonical URLs, and lightweight, responsive UI.
 
 ### Home
 ![Home Page](src/app/static/images/site-design-imgs/Home.png)
@@ -11,6 +11,8 @@ A fast, modern Django app for discovering movies and TV shows, reviewing what yo
 
 - Movie and TV discovery with trending, popular, and filtered browse views
 - Rich content detail pages with stats, reviews, and a "Similar" row (TMDB recommendations + similar)
+- Interactive auto-rotating 3D-style similarity maps on movie and TV detail pages, with wheel/button zoom and clickable source titles
+- Home-page similarity explorer with a randomized starting movie, title search, and clickable connected recommendations
 - Personal lists (public/private), likes, and comments
 - Reviews with likes; user activity feed and recent reviews on profile
 - Follow system with live Follow/Unfollow UI; member directory (Popular This Week, Positive, Negative)
@@ -126,6 +128,7 @@ recensio/
 - Helpers & API
   - `/go/<type>/<tmdb_id>/` – Click-time redirect to canonical slug (year-aware)
   - `/api/similar/movies/<id>/` and `/api/similar/tv/<id>/` – JSON for Similar rows
+  - `/api/movie-search/?query=<title>` and `/api/random-movie/` – homepage similarity explorer
   - `/members/recent-art/<user_id>/` – JSON of 5 recent posters for member tiles
   - `/profile/banner/<user_id>/` – JSON to fetch a profile banner image lazily
   - Various POST endpoints for lists, ratings, follows, and comments (see fetch usage in templates)

@@ -1,0 +1,38 @@
+<div class="similarity-map-panel"
+     data-similarity-map
+     {% if is_home_map %}data-home-map{% endif %}
+     data-media-type="{{ media_type }}"
+     data-content-id="{{ content_id }}"
+     data-source-title="{{ content_title }}"
+     data-source-genre-ids="{% for genre in source_genres %}{{ genre.id }}{% if not forloop.last %},{% endif %}{% endfor %}">
+    <div class="similarity-map-heading">
+        <div>
+            <p class="similarity-map-kicker">THE SIMILARITY MAP</p>
+            <p class="similarity-map-instructions">Drag to rotate · scroll to zoom · click a title to open it</p>
+        </div>
+        <div class="similarity-map-tools">
+            <span class="similarity-map-legend"><span></span> genre overlap + result order</span>
+            <div class="similarity-map-controls" aria-label="Map controls">
+                <button class="similarity-map-control" type="button" data-map-zoom-in aria-label="Zoom in" title="Zoom in">+</button>
+                <button class="similarity-map-control" type="button" data-map-zoom-out aria-label="Zoom out" title="Zoom out">−</button>
+                <button class="similarity-map-control similarity-map-reset" type="button" data-map-reset>Reset</button>
+                <button class="similarity-map-control similarity-map-rotation" type="button" data-map-rotation aria-pressed="true">Pause rotation</button>
+            </div>
+        </div>
+    </div>
+    <div class="similarity-map-viewport">
+        <svg class="similarity-map" viewBox="0 0 1000 520" role="img"
+             aria-label="Interactive {{ media_type }} similarity map. Distance estimates genre overlap and result order.">
+            <circle class="similarity-map-ring" cx="500" cy="260" r="85"></circle>
+            <circle class="similarity-map-ring" cx="500" cy="260" r="165"></circle>
+            <circle class="similarity-map-ring" cx="500" cy="260" r="245"></circle>
+            <g class="similarity-map-links"></g>
+            <g class="similarity-map-nodes"></g>
+            <circle class="similarity-map-source-dot" cx="500" cy="260" r="8"></circle>
+            <text class="similarity-map-source-label" x="500" y="290" text-anchor="middle"></text>
+        </svg>
+    </div>
+    <div class="similarity-map-tooltip" role="tooltip" hidden></div>
+    <p class="similarity-map-note">Distance is an estimate based on shared TMDB genres and this list’s result order. TMDB does not provide an official similarity score.</p>
+    <p class="similarity-map-status" role="status" aria-live="polite"></p>
+</div>
