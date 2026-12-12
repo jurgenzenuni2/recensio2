@@ -128,6 +128,8 @@
     let zoom = 1;
     let lastFrameTime = 0;
     let autoRotate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let interactionPaused = false;
+    let resumeRotationTimer;
     tooltip.hidden = true;
     sourceLabel.textContent = sourceTitle;
     sourceLinkTitle.textContent = `Open ${sourceTitle} details`;
@@ -291,10 +293,31 @@
       mapAnimationFrames.delete(panel);
       lastFrameTime = 0;
       updateRotationControl();
-      if (autoRotate && points.length) {
+      if (autoRotate && !interactionPaused && points.length) {
         mapAnimationFrames.set(panel, requestAnimationFrame(animate));
       }
     }
+
+    function pauseForInteraction() {
+      window.clearTimeout(resumeRotationTimer);
+      interactionPaused = true;
+      updateRotation();
+    }
+
+    function resumeAfterInteraction() {
+      window.clearTimeout(resumeRotationTimer);
+      resumeRotationTimer = window.setTimeout(() => {
+        interactionPaused = false;
+        updateRotation();
+      }, 1200);
+    }
+
+    map.addEventListener("pointerenter", pauseForInteraction);
+    map.addEventListener("pointerleave", resumeAfterInteraction);
+    map.addEventListener("focusin", pauseForInteraction);
+    map.addEventListener("focusout", (event) => {
+      if (!map.contains(event.relatedTarget)) resumeAfterInteraction();
+    });
 
     map.addEventListener("pointerdown", (event) => {
       if (event.target.closest(".similarity-map-node, .similarity-map-source")) return;

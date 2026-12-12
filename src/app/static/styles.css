@@ -908,7 +908,7 @@ h1, h2, h3, h4, h5, .navbar-brand, .footer-brand {
   stroke: #151815;
   stroke-width: 4px;
   stroke-linejoin: round;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .similarity-map-node:hover .similarity-map-node-dot,
